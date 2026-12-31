@@ -29,7 +29,7 @@ const categories = {
 const commands = {
     "Roblox": 'start "" "roblox://"',
     "OneClient": 'start "" "OneClient"',
-    "Modrinth": 'start "" "Modrinth"',
+    "Modrinth": 'start "" "Modrinth App"',
     "Brave Browser": 'start "" "brave"',
     "Google Chrome": 'start "" "chrome"',
     "Microsoft Edge": 'start "" "msedge"',
