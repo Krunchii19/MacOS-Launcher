@@ -52,7 +52,7 @@ function menu() {
     console.clear();
 
     console.log("================================");
-    console.log("          MY LAUNCHER");
+    console.log("      Windows Launcher V1.0     ");
     console.log("================================");
     console.log("");
     console.log("  1. 🎮 Games");
