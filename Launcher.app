@@ -32,7 +32,7 @@ on run
 			try
 				-- MODRINTH
 				if selectedApp is "Modrinth" then
-					do shell script "open " & quoted form of "/Applications/Modrinth.app"
+					do shell script "open " & quoted form of "/Applications/Modrinth App.app"
 					
 					-- ONECLIENT
 				else if selectedApp is "OneClient" then
