@@ -1,5 +1,5 @@
 
-const { exec } = require("child_process");
+const { spawn } = require("child_process");
 const readline = require("readline");
 
 const rl = readline.createInterface({
@@ -7,125 +7,108 @@ const rl = readline.createInterface({
     output: process.stdout
 });
 
+const VERSION = "Launcher (V1.4)";
+
+function ask(question) {
+    return new Promise(resolve => {
+        rl.question(question, answer => resolve(answer.trim()));
+    });
+}
+
+function openTarget(target) {
+    spawn("cmd", ["/c", "start", "", target], {
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true
+    }).unref();
+}
+
+async function menu(title, options) {
+    console.clear();
+    console.log("================================");
+    console.log(`       ${VERSION}`);
+    console.log("================================");
+    console.log(`\n${title}\n`);
+
+    options.forEach((option, index) => {
+        console.log(`${index + 1}. ${option}`);
+    });
+
+    console.log("");
+
+    const answer = await ask("Choose an option: ");
+    const choice = Number(answer);
+
+    if (!Number.isInteger(choice) || choice < 1 || choice > options.length) {
+        console.log("\nInvalid option.");
+        await ask("Press Enter to continue...");
+        return null;
+    }
+
+    return choice;
+}
+
 const categories = {
-    "Games": [
-        "Roblox",
-        "OneClient",
-        "Modrinth"
+    Games: [
+        { name: "Roblox", target: "roblox://" },
+        { name: "OneClient", target: "OneClient" },
+        { name: "Modrinth", target: "Modrinth" }
     ],
 
-    "Apps": [
-        "Brave Browser",
-        "Google Chrome",
-        "Microsoft Edge",
-        "YouTube"
+    Apps: [
+        { name: "Brave Browser", target: "brave" },
+        { name: "Google Chrome", target: "chrome" },
+        { name: "Microsoft Edge", target: "msedge" },
+        { name: "YouTube", target: "https://www.youtube.com" }
     ],
 
-    "Other": [
-        "Blender"
+    Other: [
+        { name: "Blender", target: "blender" }
     ]
 };
 
-const commands = {
-    "Roblox": 'start "" "roblox://"',
-    "OneClient": 'start "" "OneClient"',
-    "Modrinth": 'start "" "Modrinth App"',
-    "Brave Browser": 'start "" "brave"',
-    "Google Chrome": 'start "" "chrome"',
-    "Microsoft Edge": 'start "" "msedge"',
-    "YouTube": 'start "" "https://www.youtube.com"',
-    "Blender": 'start "" "blender"'
-};
-
-function launch(name) {
-    console.log(`Opening ${name}...`);
-
-    exec(commands[name], (error) => {
-        if (error) {
-            console.log(`Could not open ${name}.`);
-            console.log("Check that the application is installed.");
-        }
-    });
-}
-
-function menu() {
-    console.clear();
-
-    console.log("================================");
-    console.log("      Windows Launcher V1.0     ");
-    console.log("================================");
-    console.log("");
-    console.log("  1. 🎮 Games");
-    console.log("  2. 🌐 Apps");
-    console.log("  3. 🛠 Other");
-    console.log("  4. ❌ Exit");
-    console.log("");
-
-    rl.question("Choose a category: ", answer => {
-
-        const choices = {
-            "1": "Games",
-            "2": "Apps",
-            "3": "Other"
-        };
-
-        if (answer === "4") {
-            console.log("Closing My Launcher...");
-            rl.close();
-            return;
-        }
-
-        const category = choices[answer];
-
-        if (!category) {
-            console.log("Invalid choice!");
-            return menu();
-        }
-
-        appMenu(category);
-    });
-}
-
-function appMenu(category) {
-    console.clear();
-
-    console.log("================================");
-    console.log(`           ${category}`);
-    console.log("================================");
-    console.log("");
-
+async function openCategory(category) {
     const apps = categories[category];
 
-    apps.forEach((name, index) => {
-        console.log(`  ${index + 1}. ${name}`);
-    });
+    const choice = await menu(category, [
+        ...apps.map(app => app.name),
+        "Back"
+    ]);
 
-    console.log(`  ${apps.length + 1}. ← Back`);
-    console.log("");
+    if (choice === null || choice === apps.length + 1) return;
 
-    rl.question("Choose an application: ", answer => {
+    const app = apps[choice - 1];
 
-        const index = Number(answer) - 1;
+    openTarget(app.target);
 
-        if (index === apps.length) {
-            return menu();
-        }
-
-        if (
-            !Number.isInteger(index) ||
-            index < 0 ||
-            index >= apps.length
-        ) {
-            console.log("Invalid choice!");
-            return appMenu(category);
-        }
-
-        launch(apps[index]);
-
-        setTimeout(() => {
-            appMenu(category);
-        }, 1000);
-    });
+    console.log(`Opening ${app.name}...`);
+    await new Promise(resolve => setTimeout(resolve, 1000));
 }
 
-menu();
+async function main() {
+    while (true) {
+        const choice = await menu("MAIN MENU", [
+            "🎮 Games",
+            "🌐 Apps",
+            "🛠 Other",
+            "❌ Exit"
+        ]);
+
+        if (choice === null) continue;
+
+        if (choice === 4) break;
+
+        const categoryNames = ["Games", "Apps", "Other"];
+        await openCategory(categoryNames[choice - 1]);
+    }
+
+    console.clear();
+    console.log(`${VERSION} closed.`);
+    rl.close();
+}
+
+main().catch(error => {
+    console.error("Launcher error:", error);
+    rl.close();
+});
+
