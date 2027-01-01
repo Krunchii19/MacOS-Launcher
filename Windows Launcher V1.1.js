@@ -52,7 +52,7 @@ const categories = {
     Games: [
         { name: "Roblox", target: "roblox://" },
         { name: "OneClient", target: "OneClient" },
-        { name: "Modrinth", target: "Modrinth" }
+        { name: "Modrinth", target: "Modrinth App" }
     ],
 
     Apps: [
