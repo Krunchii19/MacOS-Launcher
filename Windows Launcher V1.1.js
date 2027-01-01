@@ -87,7 +87,7 @@ async function openCategory(category) {
 
 async function main() {
     while (true) {
-        const choice = await menu("MAIN MENU", [
+        const choice = await menu("Launcher V1.1", [
             "🎮 Games",
             "🌐 Apps",
             "🛠 Other",
